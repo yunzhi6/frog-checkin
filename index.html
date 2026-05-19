@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>每天早上吃掉第一只青蛙 🐸</title>
+  <title>每天早上吃一颗青苹果 🍏</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     :root {
@@ -294,9 +294,9 @@
   <div class="container">
 
     <div class="header">
-      <div class="frog-emoji">🐸</div>
-      <h1>每天早上吃掉第一只青蛙</h1>
-      <div class="subtitle">没有什么比这更糟糕的了 —— 这一天就不会有更糟糕的事情发生</div>
+      <div class="frog-emoji">🍏</div>
+      <h1>每天早上吃一颗青苹果</h1>
+      <div class="subtitle">之后这一天怎么过都会很好</div>
       <div class="date" id="todayDate"></div>
     </div>
 
@@ -324,7 +324,7 @@
   <div class="modal" id="checkinModal">
     <div class="modal-content">
       <h2 id="modalTitle">打卡</h2>
-      <p>完成今日作品啦？可以上传截图证明一下（可选）</p>
+      <p>完成今日作品啦？可以上传截图证明一下（可选）🍏</p>
       <label for="fileInput" class="upload-area" id="uploadArea">
         <div class="placeholder">
           <strong>点击上传截图</strong><br>
@@ -345,7 +345,7 @@
   </div>
 
   <script>
-    const MEMBERS = ['大白', '蔡蔡', '王斌', '玲子', '刘刘'];
+    const MEMBERS = ['小红', '小白', '小蓝', '小绿', '小黄'];
     const STORAGE_KEY = 'frog-checkin-data';
 
     let currentMember = null;
@@ -431,7 +431,7 @@
       }
       currentMember = name;
       currentScreenshot = null;
-      document.getElementById('modalTitle').textContent = `${name} 打卡 🐸`;
+      document.getElementById('modalTitle').textContent = `${name} 打卡 🍏`;
       document.getElementById('uploadArea').innerHTML = `
         <div class="placeholder">
           <strong>点击上传截图</strong><br>
