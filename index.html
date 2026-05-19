@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>每天早上吃掉第一只青蛙 🐸</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #f5f1e8;
+      --card: #ffffff;
+      --primary: #6c8e3f;
+      --primary-dark: #54712f;
+      --accent: #d97706;
+      --text: #2d3436;
+      --muted: #7a7a7a;
+      --border: #e8e2d4;
+      --done: #6c8e3f;
+      --pending: #d4d0c4;
+    }
+    body {
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(108, 142, 63, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 90%, rgba(217, 119, 6, 0.06) 0%, transparent 50%);
+    }
+    .container { max-width: 800px; margin: 0 auto; }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 40px 20px 30px;
+    }
+    .frog-emoji {
+      font-size: 4em;
+      display: inline-block;
+      animation: bob 3s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    h1 {
+      font-size: 2em;
+      margin: 15px 0 10px;
+      color: var(--primary-dark);
+      line-height: 1.4;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 1em;
+      font-style: italic;
+    }
+    .date {
+      margin-top: 15px;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 1.1em;
+    }
+
+    /* Progress */
+    .progress-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 25px 30px;
+      margin: 20px 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+    }
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+    .progress-title { font-size: 1.1em; font-weight: 600; }
+    .progress-count {
+      font-size: 1.5em;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .progress-bar {
+      height: 10px;
+      background: var(--pending);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, #8ab055 100%);
+      border-radius: 5px;
+      transition: width 0.5s ease;
+    }
+
+    /* Members grid */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+    .member-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      border: 2px solid var(--border);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .member-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+      border-color: var(--primary);
+    }
+    .member-card.checked {
+      background: linear-gradient(135deg, #f0f5e6 0%, #e7efd5 100%);
+      border-color: var(--primary);
+    }
+    .member-name {
+      font-size: 1.3em;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .member-status {
+      font-size: 0.9em;
+      color: var(--muted);
+    }
+    .member-card.checked .member-status {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .checkmark {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1em;
+      font-weight: bold;
+    }
+    .member-card.checked .checkmark { display: flex; }
+    .check-time {
+      font-size: 0.8em;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+    .screenshot-thumb {
+      margin-top: 10px;
+      width: 100%;
+      max-height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+      cursor: zoom-in;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-content h2 {
+      margin-bottom: 8px;
+      color: var(--primary-dark);
+    }
+    .modal-content p {
+      color: var(--muted);
+      margin-bottom: 20px;
+      font-size: 0.95em;
+    }
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 30px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 20px;
+    }
+    .upload-area:hover { border-color: var(--primary); background: #fafafa; }
+    .upload-area.has-image { padding: 10px; }
+    .upload-area img { max-width: 100%; max-height: 200px; border-radius: 8px; }
+    .upload-area .placeholder { color: var(--muted); }
+    .upload-area .placeholder strong { color: var(--text); }
+    #fileInput { display: none; }
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1em;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary {
+      background: #f0f0f0;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #e0e0e0; }
+
+    /* History */
+    .history-section {
+      margin-top: 30px;
+    }
+    .history-title {
+      font-size: 1.1em;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--primary-dark);
+    }
+    .history-item {
+      background: var(--card);
+      padding: 12px 18px;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9em;
+      border: 1px solid var(--border);
+    }
+    .history-date { color: var(--muted); }
+    .history-count { font-weight: 600; color: var(--primary); }
+
+    .footer {
+      text-align: center;
+      margin: 40px 0 20px;
+      color: var(--muted);
+      font-size: 0.85em;
+    }
+
+    /* Image preview modal */
+    .img-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+    .img-modal.show { display: flex; }
+    .img-modal img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+      h1 { font-size: 1.5em; }
+      .members-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      .member-card { padding: 15px; }
+      .member-name { font-size: 1.1em; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div class="frog-emoji">🐸</div>
+      <h1>每天早上吃掉第一只青蛙</h1>
+      <div class="subtitle">没有什么比这更糟糕的了 —— 这一天就不会有更糟糕的事情发生</div>
+      <div class="date" id="todayDate"></div>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-header">
+        <span class="progress-title">今日打卡进度</span>
+        <span class="progress-count"><span id="doneCount">0</span> / <span id="totalCount">5</span></span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div class="members-grid" id="membersGrid"></div>
+
+    <div class="history-section">
+      <div class="history-title">📅 历史打卡</div>
+      <div id="historyList"></div>
+    </div>
+
+    <div class="footer">
+      ⚡ 数据存储在本机浏览器
+    </div>
+  </div>
+
+  <!-- 打卡弹窗 -->
+  <div class="modal" id="checkinModal">
+    <div class="modal-content">
+      <h2 id="modalTitle">打卡</h2>
+      <p>完成今日作品啦？可以上传截图证明一下（可选）</p>
+      <label for="fileInput" class="upload-area" id="uploadArea">
+        <div class="placeholder">
+          <strong>点击上传截图</strong><br>
+          <span style="font-size: 0.85em">可选 —— 不传也能打卡</span>
+        </div>
+      </label>
+      <input type="file" id="fileInput" accept="image/*" />
+      <div class="modal-buttons">
+        <button class="btn btn-secondary" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="confirmCheckin()">✅ 确认打卡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 大图预览 -->
+  <div class="img-modal" id="imgModal" onclick="this.classList.remove('show')">
+    <img id="imgModalSrc" />
+  </div>
+
+  <script>
+    const MEMBERS = ['大白', '蔡蔡', '王斌', '玲子', '刘刘'];
+    const STORAGE_KEY = 'frog-checkin-data';
+
+    let currentMember = null;
+    let currentScreenshot = null;
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+    function formatDate(key) {
+      const [y,m,d] = key.split('-');
+      const days = ['周日','周一','周二','周三','周四','周五','周六'];
+      const date = new Date(y, m-1, d);
+      return `${y}年${parseInt(m)}月${parseInt(d)}日 ${days[date.getDay()]}`;
+    }
+    function loadData() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+      catch { return {}; }
+    }
+    function saveData(data) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function render() {
+      const today = todayKey();
+      document.getElementById('todayDate').textContent = formatDate(today);
+      document.getElementById('totalCount').textContent = MEMBERS.length;
+
+      const data = loadData();
+      const todayData = data[today] || {};
+      const doneCount = Object.keys(todayData).length;
+      document.getElementById('doneCount').textContent = doneCount;
+      document.getElementById('progressFill').style.width =
+        (doneCount / MEMBERS.length * 100) + '%';
+
+      const grid = document.getElementById('membersGrid');
+      grid.innerHTML = MEMBERS.map(name => {
+        const record = todayData[name];
+        const checked = !!record;
+        return `
+          <div class="member-card ${checked ? 'checked' : ''}" onclick="openModal('${name}')">
+            <div class="checkmark">✓</div>
+            <div class="member-name">${name}</div>
+            <div class="member-status">
+              ${checked ? '✅ 已打卡' : '⏳ 待打卡'}
+            </div>
+            ${checked ? `<div class="check-time">${record.time}</div>` : ''}
+            ${checked && record.img ? `<img class="screenshot-thumb" src="${record.img}" onclick="event.stopPropagation(); showImg('${record.img}')" />` : ''}
+          </div>
+        `;
+      }).join('');
+
+      // 历史
+      const history = Object.keys(data)
+        .filter(k => k !== today)
+        .sort((a,b) => b.localeCompare(a))
+        .slice(0, 10);
+      const historyList = document.getElementById('historyList');
+      if (history.length === 0) {
+        historyList.innerHTML = '<div style="color: var(--muted); font-size: 0.9em; padding: 10px;">还没有历史记录</div>';
+      } else {
+        historyList.innerHTML = history.map(k => {
+          const count = Object.keys(data[k] || {}).length;
+          return `<div class="history-item">
+            <span class="history-date">${formatDate(k)}</span>
+            <span class="history-count">${count} / ${MEMBERS.length} 人</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function openModal(name) {
+      const data = loadData();
+      const today = todayKey();
+      if (data[today] && data[today][name]) {
+        if (confirm(`${name} 今天已经打过卡了，要取消打卡吗？`)) {
+          delete data[today][name];
+          if (Object.keys(data[today]).length === 0) delete data[today];
+          saveData(data);
+          render();
+        }
+        return;
+      }
+      currentMember = name;
+      currentScreenshot = null;
+      document.getElementById('modalTitle').textContent = `${name} 打卡 🐸`;
+      document.getElementById('uploadArea').innerHTML = `
+        <div class="placeholder">
+          <strong>点击上传截图</strong><br>
+          <span style="font-size: 0.85em">可选 —— 不传也能打卡</span>
+        </div>`;
+      document.getElementById('uploadArea').classList.remove('has-image');
+      document.getElementById('fileInput').value = '';
+      document.getElementById('checkinModal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('checkinModal').classList.remove('show');
+    }
+
+    document.getElementById('fileInput').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        // 压缩图片
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          currentScreenshot = canvas.toDataURL('image/jpeg', 0.75);
+          document.getElementById('uploadArea').innerHTML = `<img src="${currentScreenshot}" />`;
+          document.getElementById('uploadArea').classList.add('has-image');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function confirmCheckin() {
+      const data = loadData();
+      const today = todayKey();
+      if (!data[today]) data[today] = {};
+      const now = new Date();
+      const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      data[today][currentMember] = { time, img: currentScreenshot };
+      saveData(data);
+      closeModal();
+      render();
+    }
+
+    function showImg(src) {
+      document.getElementById('imgModalSrc').src = src;
+      document.getElementById('imgModal').classList.add('show');
+    }
+
+    render();
+  </script>
+</body>
+</html>
