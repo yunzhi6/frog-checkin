@@ -62,6 +62,24 @@
       font-size: 1.1em;
     }
 
+    /* Weather */
+    .weather-widget {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 8px 18px;
+      background: rgba(108, 142, 63, 0.1);
+      border: 1px solid rgba(108, 142, 63, 0.2);
+      border-radius: 20px;
+      font-size: 0.95em;
+      color: var(--text);
+    }
+    .weather-icon { font-size: 1.3em; }
+    .weather-temp { font-weight: 700; color: var(--primary-dark); }
+    .weather-city { color: var(--muted); font-size: 0.88em; }
+    .weather-desc { color: var(--muted); }
+
     /* Progress */
     .progress-card {
       background: var(--card);
@@ -298,6 +316,7 @@
       <h1>每日起床就吃掉那颗酸苹果</h1>
       <div class="subtitle">之后这一天你怎么过都会很好</div>
       <div class="date" id="todayDate"></div>
+      <div id="weatherWidget"></div>
     </div>
 
     <div class="progress-card">
@@ -487,6 +506,46 @@
     }
 
     render();
+
+    // Weather widget
+    const WMO_CODES = {
+      0: ['☀️', '晴'],
+      1: ['🌤️', '晴间多云'], 2: ['⛅', '多云'], 3: ['☁️', '阴'],
+      45: ['🌫️', '雾'], 48: ['🌫️', '雾'],
+      51: ['🌦️', '小毛毛雨'], 53: ['🌦️', '毛毛雨'], 55: ['🌧️', '大毛毛雨'],
+      61: ['🌧️', '小雨'], 63: ['🌧️', '中雨'], 65: ['🌧️', '大雨'],
+      71: ['🌨️', '小雪'], 73: ['🌨️', '中雪'], 75: ['❄️', '大雪'],
+      80: ['🌦️', '小阵雨'], 81: ['🌧️', '阵雨'], 82: ['⛈️', '强阵雨'],
+      85: ['🌨️', '阵雪'], 86: ['🌨️', '强阵雪'],
+      95: ['⛈️', '雷雨'], 96: ['⛈️', '雷雨夹冰雹'], 99: ['⛈️', '强雷雨'],
+    };
+
+    async function loadWeather() {
+      const widget = document.getElementById('weatherWidget');
+      try {
+        // IP geolocation (no key needed)
+        const geo = await fetch('https://ipapi.co/json/').then(r => r.json());
+        const { latitude: lat, longitude: lon, city } = geo;
+
+        // Open-Meteo weather (no key needed)
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weathercode&timezone=auto`;
+        const wx = await fetch(url).then(r => r.json());
+        const temp = Math.round(wx.current.temperature_2m);
+        const code = wx.current.weathercode;
+        const [icon, desc] = WMO_CODES[code] || ['🌡️', '未知'];
+
+        widget.innerHTML = `
+          <div class="weather-widget">
+            <span class="weather-icon">${icon}</span>
+            <span class="weather-temp">${temp}°C</span>
+            <span class="weather-desc">${desc}</span>
+            <span class="weather-city">${city || ''}</span>
+          </div>`;
+      } catch {
+        // Silently fail — weather is non-essential
+      }
+    }
+    loadWeather();
   </script>
 </body>
 </html>
